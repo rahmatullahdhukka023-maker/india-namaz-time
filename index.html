@@ -1,5 +1,167 @@
 <!doctype html>
+<<!doctype html>
 <html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3b2a"><meta name="description" content="पूरे भारत के लिए नमाज़ और रमज़ान टाइम टेबल">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>INDIA NAMAZ TIME</title>
+<style>
+:root{--green:#0b3b2a;--green2:#17633d;--cream:#eef0d4;--gold:#d9bd62;--ink:#111;--line:#c8c8bd}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#052719,#17633d);color:#fff;padding:14px 16px 18px;border-bottom:5px solid #a8ae64}
+.brand{text-align:center;font-weight:900;font-size:22px;letter-spacing:.5px}.brand small{display:block;font-size:11px;font-weight:500;letter-spacing:1px;color:#e5d99d}
+main{max-width:850px;margin:auto;padding:12px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.clock{font-size:clamp(32px,8vw,56px);font-weight:800;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+.meta{font-size:14px;color:#3d4438}.loc{font-weight:700;margin-top:4px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button,select{border:1px solid #9da77f;border-radius:12px;padding:10px 13px;background:#fff;color:#123b29;font-weight:700;font-size:14px}
+button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid #d7d8c7;border-radius:16px;overflow:hidden;box-shadow:0 3px 8px #243b2518}
+.card h2{margin:0;padding:9px 12px;background:linear-gradient(90deg,var(--green),#32734c);color:#fff;font-size:20px}
+.rowtime{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:15px}
+.rowtime:last-child{border:0}.rowtime b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.section{margin-top:18px}.section h2{font-size:20px;color:var(--green);margin:10px 2px}
+.panel{background:#fff;border-radius:16px;padding:12px;border:1px solid #d7d8c7}
+.ramadan{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.highlight{background:#f5f5e8;padding:12px;border-radius:12px}.highlight b{display:block;font-size:22px;color:var(--green)}
+.tablewrap{overflow:auto}.ramtable{width:100%;border-collapse:collapse;min-width:500px}.ramtable th,.ramtable td{padding:9px;border-bottom:1px solid #ddd;text-align:left;font-size:13px}.ramtable th{background:#e8ecd9;color:#123b29}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}.nav button{padding:12px 5px}
+.note{font-size:12px;color:#606454;line-height:1.5;margin:12px 2px}
+dialog{border:0;border-radius:18px;max-width:420px;width:calc(100% - 28px);padding:20px}dialog::backdrop{background:#0008}label{display:block;margin:12px 0 5px;font-size:13px;font-weight:700}input{width:100%;padding:10px;border:1px solid #aaa;border-radius:9px}
+@media(max-width:520px){.grid{gap:8px}.rowtime{font-size:13px;padding:8px}.card h2{font-size:17px}.nav{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">☪ INDIA NAMAZ TIME <small>नमाज़ • अज़ान • रमज़ान</small></div></header>
+<main>
+<div class="top">
+ <div><div class="clock" id="clock">--:--:--</div><div class="meta" id="date">तारीख लोड हो रही है…</div><div class="loc" id="location">लोकेशन सेट करें</div><div class="meta" id="mosque">मस्जिद: अभी चुनी नहीं गई</div></div>
+ <div><button class="primary" id="gpsBtn">📍 GPS लोकेशन</button><div style="margin-top:8px"><button id="azanBtn">🔔 अज़ान रिमाइंडर: बंद</button></div></div>
+</div>
+<div class="controls">
+ <select id="method"><option value="1">कराची</option><option value="3">मुस्लिम वर्ल्ड लीग</option><option value="5">मिस्र</option><option value="2">ISNA</option><option value="4">उम्म अल-क़ुरा</option></select>
+ <select id="school"><option value="1">हनफ़ी असर</option><option value="0">शाफ़ई असर</option></select>
+ <button id="settingsBtn">⚙ जमात समय सेट करें</button>
+</div>
+<div class="grid" id="prayerGrid">
+ <article class="card"><h2>फजर</h2><div class="rowtime"><span>शुरुआत</span><b>--:--</b></div><div class="rowtime"><span>जमात</span><b>--:--</b></div><div class="rowtime"><span>सूर्योदय / तुलू</span><b>--:--</b></div><div class="rowtime"><span>इशराक</span><b>--:--</b></div><div class="rowtime"><span>चाश्त</span><b>--:--</b></div></article>
+ <article class="card"><h2>जोहर</h2><div class="rowtime"><span>शुरुआत / ज़वाल के बाद</span><b>--:--</b></div><div class="rowtime"><span>जमात</span><b>--:--</b></div><div class="rowtime"><span>क़ज़ा (हनफ़ी)</span><b>--:--</b></div><div class="rowtime"><span>क़ज़ा (शाफ़ई)</span><b>--:--</b></div></article>
+ <article class="card"><h2>असर</h2><div class="rowtime"><span>शुरुआत</span><b>--:--</b></div><div class="rowtime"><span>जमात</span><b>--:--</b></div><div class="rowtime"><span>हनफ़ी</span><b>--:--</b></div><div class="rowtime"><span>शाफ़ई</span><b>--:--</b></div><div class="rowtime"><span>क़ज़ा</span><b>--:--</b></div></article>
+ <article class="card"><h2>मगरिब</h2><div class="rowtime"><span>शुरुआत / गुरूब</span><b>--:--</b></div><div class="rowtime"><span>जमात</span><b>--:--</b></div><div class="rowtime"><span>इफ़्तार</span><b>--:--</b></div><div class="rowtime"><span>क़ज़ा</span><b>--:--</b></div></article>
+ <article class="card"><h2>ईशा</h2><div class="rowtime"><span>शुरुआत</span><b>--:--</b></div><div class="rowtime"><span>जमात</span><b>--:--</b></div><div class="rowtime"><span>निस्फ़े शब</span><b>--:--</b></div><div class="rowtime"><span>क़ज़ा</span><b>--:--</b></div></article>
+ <article class="card"><h2>जुमा</h2><div class="rowtime"><span>ख़ुत्बा</span><b id="jumaKhutba">सेट करें</b></div><div class="rowtime"><span>जुमा जमात</span><b id="jumaTime">सेट करें</b></div><div class="rowtime"><span>मस्जिद</span><b id="jumaMasjid">चुनें</b></div></article>
+</div>
+<div class="section"><h2>रमज़ान टाइम टेबल</h2><div class="panel">
+ <div class="ramadan"><div class="highlight">सहरी खत्म / फजर<b id="sehri">--:--</b></div><div class="highlight">इफ़्तार / मगरिब<b id="iftar">--:--</b></div></div>
+ <p class="note">रमज़ान के दिनों में नीचे रोज़ाना सहरी और इफ़्तार का समय दिखेगा। समय आपकी चुनी हुई लोकेशन के अनुसार होगा।</p>
+ <div class="tablewrap"><table class="ramtable"><thead><tr><th>तारीख</th><th>हिजरी</th><th>सहरी खत्म</th><th>इफ़्तार</th></tr></thead><tbody id="ramadanRows"><tr><td colspan="4">GPS लोकेशन मिलने पर कैलेंडर लोड होगा।</td></tr></tbody></table></div>
+ </div></div>
+<div class="nav">
+ <button id="nearbyBtn">🕌<br>मस्जिदें</button><button id="qiblaBtn">🧭<br>क़िबला</button><button id="ramadanBtn">🌙<br>रमज़ान</button><select id="languageSelect" aria-label="भाषा चुनें" style="min-width:110px"><option value="hi">हिंदी</option><option value="en">English</option><option value="ur">اردو</option><option value="gu">ગુજરાતી</option></select>
+</div>
+<p class="note">नोट: नमाज़ की शुरुआत के समय गणना पद्धति के अनुसार बदल सकते हैं। जमात, ख़ुत्बा और स्थानीय मस्जिद के समय मस्जिद/एडमिन द्वारा भरने होंगे। यह शुरुआती PWA प्रोटोटाइप है; अज़ान की पूरी ऑडियो और बैकग्राउंड अलार्म सुविधा अगले चरण में जोड़ी जाएगी।</p>
+</main>
+<dialog id="settings">
+ <h3>मस्जिद और जमात समय</h3>
+ <label>मस्जिद का नाम</label><input id="mosqueInput" placeholder="जैसे: बदरिया मस्जिद">
+ <label>फजर जमात</label><input id="fajrJ" placeholder="05:45">
+ <label>जोहर जमात</label><input id="dhuhrJ" placeholder="13:45">
+ <label>असर जमात</label><input id="asrJ" placeholder="16:15">
+ <label>मगरिब जमात</label><input id="maghribJ" placeholder="18:10">
+ <label>ईशा जमात</label><input id="ishaJ" placeholder="20:45">
+ <label>जुमा ख़ुत्बा</label><input id="khutbaJ" placeholder="13:15">
+ <label>जुमा जमात</label><input id="jumaJ" placeholder="13:45">
+ <div class="controls"><button class="primary" id="saveSettings">सेव करें</button><button id="closeSettings">बंद करें</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+let coords=null, today=null, timings=null, alertOn=false;
+const keys=["fajr","dhuhr","asr","maghrib","isha"];
+const labels=["फजर","जोहर","असर","मगरिब","ईशा"];
+function tick(){const d=new Date(), lang=localStorage.getItem("appLanguage")||"hi", locales={hi:"hi-IN",en:"en-IN",ur:"ur-PK",gu:"gu-IN"};$("clock").textContent=d.toLocaleTimeString(locales[lang]||"hi-IN");$("date").textContent=d.toLocaleDateString(locales[lang]||"hi-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"});}
+setInterval(tick,1000);tick();
+function time12(t){if(!t)return "--:--";let s=t.split(" ")[0];let [h,m]=s.split(":").map(Number);return `${String((h%12)||12).padStart(2,"0")}:${String(m).padStart(2,"0")} ${h>=12?"PM":"AM"}`;}
+function rows(card,vals){const bs=card.querySelectorAll(".rowtime b");vals.forEach((v,i)=>{if(bs[i])bs[i].textContent=v||"--:--";});}
+async function loadTimes(){
+ if(!coords)return;
+ const method=$("method").value, school=$("school").value;
+ const url=`https://api.aladhan.com/v1/timings/${Math.floor(Date.now()/1000)}?latitude=${coords.latitude}&longitude=${coords.longitude}&method=${method}&school=${school}`;
+ try{
+  const res=await fetch(url);const j=await res.json();if(j.code!==200)throw Error("API");
+  today=j.data;timings=today.timings;const t=timings;
+  const cards=[...$("prayerGrid").querySelectorAll(".card")];
+  rows(cards[0],[time12(t.Fajr),localStorage.getItem("fajrJ")||"--:--",time12(t.Sunrise),time12(addMinutes(t.Sunrise,15)),time12(addMinutes(t.Sunrise,45))]);
+  rows(cards[1],[time12(t.Dhuhr),localStorage.getItem("dhuhrJ")||"--:--",time12(t.Asr),time12(t.Asr),]);
+  rows(cards[2],[time12(t.Asr),localStorage.getItem("asrJ")||"--:--",time12(t.Asr),time12(t.Asr),time12(t.Maghrib)]);
+  rows(cards[3],[time12(t.Maghrib),localStorage.getItem("maghribJ")||"--:--",time12(t.Maghrib),time12(addMinutes(t.Maghrib,90))]);
+  rows(cards[4],[time12(t.Isha),localStorage.getItem("ishaJ")||"--:--",time12(t.Midnight),time12(t.Isha)]);
+  $("sehri").textContent=time12(t.Fajr);$("iftar").textContent=time12(t.Maghrib);
+  $("jumaKhutba").textContent=localStorage.getItem("khutbaJ")||"सेट करें";$("jumaTime").textContent=localStorage.getItem("jumaJ")||"सेट करें";
+  $("jumaMasjid").textContent=localStorage.getItem("mosque")||"चुनें";
+  const a=today.date; $("date").textContent=`${a.readable} • हिजरी ${a.hijri.date}`;
+  await loadRamadan();
+ }catch(e){$("location").textContent+=" • समय लोड नहीं हुआ; इंटरनेट जांचें";}
+}
+function addMinutes(v,n){if(!v)return null;let [h,m]=v.split(" ")[0].split(":").map(Number);let d=new Date();d.setHours(h,m+n,0,0);return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;}
+async function loadRamadan(){
+ const d=new Date(), url=`https://api.aladhan.com/v1/calendar/${d.getFullYear()}/${d.getMonth()+1}?latitude=${coords.latitude}&longitude=${coords.longitude}&method=${$("method").value}&school=${$("school").value}`;
+ try{const r=await fetch(url),j=await r.json();const days=j.data||[];const ram=days.filter(x=>x.date.hijri.month.number===9);
+ const chosen=ram.length?ram:days;
+ $("ramadanRows").innerHTML=chosen.map(x=>`<tr><td>${x.date.gregorian.day} ${x.date.gregorian.month.en.slice(0,3)}</td><td>${x.date.hijri.date}</td><td>${time12(x.timings.Fajr)}</td><td>${time12(x.timings.Maghrib)}</td></tr>`).join("")||"<tr><td colspan='4'>इस महीने का कैलेंडर उपलब्ध नहीं।</td></tr>";
+ }catch(e){$("ramadanRows").innerHTML="<tr><td colspan='4'>रमज़ान कैलेंडर के लिए इंटरनेट जरूरी है।</td></tr>";}
+}
+$("gpsBtn").onclick=()=>{if(!navigator.geolocation){alert("इस ब्राउज़र में GPS उपलब्ध नहीं");return;}$("gpsBtn").textContent="लोकेशन मिल रही है…";navigator.geolocation.getCurrentPosition(async p=>{coords={latitude:p.coords.latitude,longitude:p.coords.longitude};$("location").textContent=`GPS: ${coords.latitude.toFixed(3)}, ${coords.longitude.toFixed(3)}`;$("gpsBtn").textContent="📍 GPS अपडेट";await loadTimes();},e=>{$("gpsBtn").textContent="📍 GPS लोकेशन";alert("लोकेशन की अनुमति दें और फिर कोशिश करें।");},{enableHighAccuracy:true,timeout:15000});};
+$("method").onchange=loadTimes;$("school").onchange=loadTimes;
+$("settingsBtn").onclick=()=>{$("settings").showModal();["mosque","fajrJ","dhuhrJ","asrJ","maghribJ","ishaJ","khutbaJ","jumaJ"].forEach(k=>{const el=$(k==="mosque"?"mosqueInput":k);if(el)el.value=localStorage.getItem(k)||"";});};
+$("closeSettings").onclick=()=>$("settings").close();
+$("saveSettings").onclick=()=>{["mosque","fajrJ","dhuhrJ","asrJ","maghribJ","ishaJ","khutbaJ","jumaJ"].forEach(k=>localStorage.setItem(k,$(k==="mosque"?"mosqueInput":k).value));$("mosque").textContent="मस्जिद: "+(localStorage.getItem("mosque")||"अभी चुनी नहीं गई");$("settings").close();loadTimes();};
+$("azanBtn").onclick=async()=>{if(!("Notification"in window)){alert("इस ब्राउज़र में नोटिफिकेशन उपलब्ध नहीं");return;}const p=await Notification.requestPermission();if(p==="granted"){alertOn=!alertOn;$("azanBtn").textContent=alertOn?"🔔 रिमाइंडर: चालू":"🔔 अज़ान रिमाइंडर: बंद";alert("रिमाइंडर अनुमति चालू हुई। सटीक बैकग्राउंड अज़ान अगले संस्करण में जोड़ी जाएगी।");}};
+$("nearbyBtn").onclick=()=>alert("नज़दीकी मस्जिदों की डायरेक्टरी अगले चरण में जोड़ी जाएगी।");
+$("qiblaBtn").onclick=()=>alert("क़िबला कंपास अगले चरण में जोड़ा जाएगा।");
+$("ramadanBtn").onclick=()=>$("ramadanRows").scrollIntoView({behavior:"smooth"});
+
+const translations = {
+ en: {
+ "नमाज़ • अज़ान • रमज़ान":"Prayer • Azan • Ramadan","तारीख लोड हो रही है…":"Loading date…","लोकेशन सेट करें":"Set location","मस्जिद: अभी चुनी नहीं गई":"Mosque: Not selected","📍 GPS लोकेशन":"📍 GPS Location","🔔 अज़ान रिमाइंडर: बंद":"🔔 Azan reminder: Off","कराची":"Karachi","मुस्लिम वर्ल्ड लीग":"Muslim World League","मिस्र":"Egypt","उम्म अल-क़ुरा":"Umm al-Qura","हनफ़ी असर":"Hanafi Asr","शाफ़ई असर":"Shafi'i Asr","⚙ जमात समय सेट करें":"⚙ Set congregation times","फजर":"Fajr","जोहर":"Dhuhr","असर":"Asr","मगरिब":"Maghrib","ईशा":"Isha","जुमा":"Jumu'ah","शुरुआत":"Start","जमात":"Congregation","सूर्योदय / तुलू":"Sunrise","इशराक":"Ishraq","चाश्त":"Duha","शुरुआत / ज़वाल के बाद":"Start / After zawal","क़ज़ा (हनफ़ी)":"Qaza (Hanafi)","क़ज़ा (शाफ़ई)":"Qaza (Shafi'i)","हनफ़ी":"Hanafi","शाफ़ई":"Shafi'i","क़ज़ा":"Qaza","शुरुआत / गुरूब":"Start / Sunset","इफ़्तार":"Iftar","निस्फ़े शब":"Midnight","ख़ुत्बा":"Khutbah","सेट करें":"Set","जुमा जमात":"Jumu'ah congregation","चुनें":"Choose","रमज़ान टाइम टेबल":"Ramadan timetable","सहरी खत्म / फजर":"Sehri ends / Fajr","इफ़्तार / मगरिब":"Iftar / Maghrib","रमज़ान के दिनों में नीचे रोज़ाना सहरी और इफ़्तार का समय दिखेगा। समय आपकी चुनी हुई लोकेशन के अनुसार होगा।":"During Ramadan, daily Sehri and Iftar times will appear below, based on your selected location.","तारीख":"Date","हिजरी":"Hijri","सहरी खत्म":"Sehri ends","GPS लोकेशन मिलने पर कैलेंडर लोड होगा।":"Calendar will load after GPS location is available.","मस्जिदें":"Mosques","क़िबला":"Qibla","रमज़ान":"Ramadan","भाषा":"Language","नोट: नमाज़ की शुरुआत के समय गणना पद्धति के अनुसार बदल सकते हैं। जमात, ख़ुत्बा और स्थानीय मस्जिद के समय मस्जिद/एडमिन द्वारा भरने होंगे। यह शुरुआती PWA प्रोटोटाइप है; अज़ान की पूरी ऑडियो और बैकग्राउंड अलार्म सुविधा अगले चरण में जोड़ी जाएगी।":"Note: Prayer start times may vary by calculation method. Congregation, khutbah and local mosque times must be entered by the mosque/admin. This is an initial PWA prototype; full Azan audio and background alarms will be added in a later version.","मस्जिद और जमात समय":"Mosque and congregation times","मस्जिद का नाम":"Mosque name","फजर जमात":"Fajr congregation","जोहर जमात":"Dhuhr congregation","असर जमात":"Asr congregation","मगरिब जमात":"Maghrib congregation","ईशा जमात":"Isha congregation","जुमा ख़ुत्बा":"Jumu'ah khutbah","जुमा जमात":"Jumu'ah congregation","सेव करें":"Save","बंद करें":"Close","मस्जिद:":"Mosque:","अभी चुनी नहीं गई":"Not selected"
+ },
+ gu: {
+ "नमाज़ • अज़ान • रमज़ान":"નમાઝ • અઝાન • રમઝાન","तारीख लोड हो रही है…":"તારીખ લોડ થઈ રહી છે…","लोकेशन सेट करें":"લોકેશન સેટ કરો","मस्जिद: अभी चुनी नहीं गई":"મસ્જિદ: હજુ પસંદ નથી","📍 GPS लोकेशन":"📍 GPS લોકેશન","🔔 अज़ान रिमाइंडर: बंद":"🔔 અઝાન રિમાઇન્ડર: બંધ","कराची":"કરાચી","मुस्लिम वर्ल्ड लीग":"મુસ્લિમ વર્લ્ડ લીગ","मिस्र":"મિસર","उम्म अल-क़ुरा":"ઉમ્મ અલ-કુરા","हनफ़ी असर":"હનફી અસ્ર","शाफ़ई असर":"શાફઈ અસ્ર","⚙ जमात समय सेट करें":"⚙ જમાતનો સમય સેટ કરો","फजर":"ફજર","जोहर":"ઝુહર","असर":"અસર","मगरिब":"મગરિબ","ईशा":"ઈશા","जुमा":"જુુમા","शुरुआत":"શરૂઆત","जमात":"જમાત","सूर्योदय / तुलू":"સૂર્યોદય","इशराक":"ઇશરાક","चाश्त":"ચાશ્ત","शुरुआत / ज़वाल के बाद":"શરૂઆત / ઝવાલ પછી","क़ज़ा (हनफ़ी)":"કઝા (હનફી)","क़ज़ा (शाफ़ई)":"કઝા (શાફઈ)","हनफ़ी":"હનફી","शाफ़ई":"શાફઈ","क़ज़ा":"કઝા","शुरुआत / गुरूब":"શરૂઆત / સૂર્યાસ્ત","इफ़्तार":"ઇફ્તાર","निस्फ़े शब":"મધ્યરાત્રિ","ख़ुत्बा":"ખુત્બો","सेट करें":"સેટ કરો","जुमा जमात":"જુુમા જમાત","चुनें":"પસંદ કરો","रमज़ान टाइम टेबल":"રમઝાન ટાઇમ ટેબલ","सहरी खत्म / फजर":"સહેરી પૂર્ણ / ફજર","इफ़्तार / मगरिब":"ઇફ્તાર / મગરિબ","रमज़ान के दिनों में नीचे रोज़ाना सहरी और इफ़्तार का समय दिखेगा। समय आपकी चुनी हुई लोकेशन के अनुसार होगा।":"રમઝાન દરમિયાન નીચે રોજની સહેરી અને ઇફ્તારનો સમય દેખાશે. સમય પસંદ કરેલી લોકેશન મુજબ હશે.","तारीख":"તારીખ","हिजरी":"હિજરી","सहरी खत्म":"સહેરી પૂર્ણ","GPS लोकेशन मिलने पर कैलेंडर लोड होगा।":"GPS લોકેશન મળ્યા પછી કેલેન્ડર લોડ થશે.","मस्जिदें":"મસ્જિદો","क़िबला":"કિબલા","रमज़ान":"રમઝાન","भाषा":"ભાષા","नोट: नमाज़ की शुरुआत के समय गणना पद्धति के अनुसार बदल सकते हैं। जमात, ख़ुत्बा और स्थानीय मस्जिद के समय मस्जिद/एडमिन द्वारा भरने होंगे। यह शुरुआती PWA प्रोटोटाइप है; अज़ान की पूरी ऑडियो और बैकग्राउंड अलार्म सुविधा अगले चरण में जोड़ी जाएगी।":"નોંધ: નમાઝના શરૂઆતના સમય ગણતરી પદ્ધતિ પ્રમાણે બદલાઈ શકે છે. જમાત, ખુત્બા અને સ્થાનિક મસ્જિદના સમય મસ્જિદ/એડમિન દ્વારા ભરવાના રહેશે. આ પ્રારંભિક PWA પ્રોટોટાઇપ છે; સંપૂર્ણ અઝાન ઓડિયો અને બેકગ્રાઉન્ડ અલાર્મ પછી ઉમેરાશે.","मस्जिद और जमात समय":"મસ્જિદ અને જમાતનો સમય","मस्जिद का नाम":"મસ્જિદનું નામ","फजर जमात":"ફજર જમાત","जोहर जमात":"ઝુહર જમાત","असर जमात":"અસર જમાત","मगरिब जमात":"મગરિબ જમાત","ईशा जमात":"ઈશા જમાત","जुमा ख़ुत्बा":"જુુમા ખુત્બો","जुमा जमात":"જુુમા જમાત","सेव करें":"સેવ કરો","बंद करें":"બંધ કરો"
+ },
+ ur: {
+ "नमाज़ • अज़ान • रमज़ान":"نماز • اذان • رمضان","तारीख लोड हो रही है…":"تاریخ لوڈ ہو رہی ہے…","लोकेशन सेट करें":"لوکیشن سیٹ کریں","मस्जिद: अभी चुनी नहीं गई":"مسجد: ابھی منتخب نہیں","📍 GPS लोकेशन":"📍 GPS لوکیشن","🔔 अज़ान रिमाइंडर: बंद":"🔔 اذان یاددہانی: بند","कराची":"کراچی","मुस्लिम वर्ल्ड लीग":"مسلم ورلڈ لیگ","मिस्र":"مصر","उम्म अल-क़ुरा":"ام القریٰ","हनफ़ी असर":"حنفی عصر","शाफ़ई असर":"شافعی عصر","⚙ जमात समय सेट करें":"⚙ جماعت کا وقت مقرر کریں","फजर":"فجر","जोहर":"ظہر","असर":"عصر","मगरिब":"مغرب","ईशा":"عشاء","जुमा":"جمعہ","शुरुआत":"آغاز","जमात":"جماعت","सूर्योदय / तुलू":"طلوع آفتاب","इशराक":"اشراق","चाश्त":"چاشت","शुरुआत / ज़वाल के बाद":"آغاز / زوال کے بعد","क़ज़ा (हनफ़ी)":"قضا (حنفی)","क़ज़ा (शाफ़ई)":"قضا (شافعی)","हनफ़ी":"حنفی","शाफ़ई":"شافعی","क़ज़ा":"قضا","शुरुआत / गुरूब":"آغاز / غروب","इफ़्तार":"افطار","निस्फ़े शब":"نصف شب","ख़ुत्बा":"خطبہ","सेट करें":"مقرر کریں","जुमा जमात":"جمعہ جماعت","चुनें":"منتخب کریں","रमज़ान टाइम टेबल":"رمضان ٹائم ٹیبل","सहरी खत्म / फजर":"سحری ختم / فجر","इफ़्तार / मगरिब":"افطار / مغرب","रमज़ान के दिनों में नीचे रोज़ाना सहरी और इफ़्तार का समय दिखेगा। समय आपकी चुनी हुई लोकेशन के अनुसार होगा।":"رمضان میں روزانہ سحری اور افطار کا وقت نیچے دکھایا جائے گا۔ وقت منتخب کردہ مقام کے مطابق ہوگا۔","तारीख":"تاریخ","हिजरी":"ہجری","सहरी खत्म":"سحری ختم","GPS लोकेशन मिलने पर कैलेंडर लोड होगा।":"GPS لوکیشن ملنے پر کیلنڈر لوڈ ہوگا۔","मस्जिदें":"مساجد","क़िबला":"قبلہ","रमज़ान":"رمضان","भाषा":"زبان","नोट: नमाज़ की शुरुआत के समय गणना पद्धति के अनुसार बदल सकते हैं। जमात, ख़ुत्बा और स्थानीय मस्जिद के समय मस्जिद/एडमिन द्वारा भरने होंगे। यह शुरुआती PWA प्रोटोटाइप है; अज़ान की पूरी ऑडियो और बैकग्राउंड अलार्म सुविधा अगले चरण में जोड़ी जाएगी।":"نوٹ: نماز کے ابتدائی اوقات حساب کے طریقے کے مطابق مختلف ہو سکتے ہیں۔ جماعت، خطبہ اور مقامی مسجد کے اوقات مسجد/ایڈمن درج کریں گے۔ یہ ابتدائی PWA پروٹوٹائپ ہے؛ مکمل اذان آڈیو اور بیک گراؤنڈ الارم بعد میں شامل ہوں گے۔","मस्जिद और जमात समय":"مسجد اور جماعت کے اوقات","मस्जिद का नाम":"مسجد کا نام","फजर जमात":"فجر جماعت","जोहर जमात":"ظہر جماعت","असर जमात":"عصر جماعت","मगरिब जमात":"مغرب جماعت","ईशा जमात":"عشاء جماعت","जुमा ख़ुत्बा":"جمعہ خطبہ","जुमा जमात":"جمعہ جماعت","सेव करें":"محفوظ کریں","बंद करें":"بند کریں"
+ }
+};
+const originalTextNodes = new Map();
+function applyLanguage(lang) {
+ const dict = translations[lang] || {};
+ const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+ let node;
+ while (node = walker.nextNode()) {
+   if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+   const original = originalTextNodes.get(node);
+   const trimmed = original.trim();
+   if (dict[trimmed]) {
+     const start = original.indexOf(trimmed), end = start + trimmed.length;
+     node.nodeValue = original.slice(0,start) + dict[trimmed] + original.slice(end);
+   } else node.nodeValue = original;
+ }
+ document.querySelectorAll("input[placeholder]").forEach(el => {
+   if (!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder = el.placeholder;
+   el.placeholder = lang === "en" ? ({"जैसे: बदरिया मस्जिद":"e.g. Badariya Mosque","05:45":"05:45","13:45":"13:45","16:15":"16:15","18:10":"18:10","20:45":"20:45","13:15":"13:15"}[el.dataset.originalPlaceholder] || el.dataset.originalPlaceholder) : el.dataset.originalPlaceholder;
+ });
+ document.documentElement.lang = lang;
+ document.documentElement.dir = lang === "ur" ? "rtl" : "ltr";
+ localStorage.setItem("appLanguage", lang);
+ tick();
+}
+$("languageSelect").value = localStorage.getItem("appLanguage") || "hi";
+$("languageSelect").onchange = e => applyLanguage(e.target.value);
+applyLanguage($("languageSelect").value);
+
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+</script>
+</body></html> lang="hi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3b2a"><meta name="description" content="पूरे भारत के लिए नमाज़ और रमज़ान टाइम टेबल">
